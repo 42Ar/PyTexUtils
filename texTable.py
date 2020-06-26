@@ -17,7 +17,6 @@
 #
 
 
-
 import datetime
 import time
 import math
@@ -40,13 +39,13 @@ def sym_def(sym, *units):
     return ("$" + sym + r" \quad in \quad " + si(*units) + "$") if len(units) > 0 else ("$" + sym + "$")
 
 def getlen(row):
-    return sum(map(lambda v: v[1] if isinstance(v, tuple) else 1, row))
+    return sum(map(lambda v: v.width if isinstance(v, MultiCol) else 1, row))
 
 def getval(row, index):
     cnt = 0
     for v in row:
-        if isinstance(v, tuple):
-            cnt += v[1]
+        if isinstance(v, MultiCol):
+            cnt += v.width
         elif cnt == index:
             return v
         elif cnt > index:
@@ -55,7 +54,57 @@ def getval(row, index):
             cnt += 1
     return None
 
-def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab=True, precision=2, tablewidth=70):
+def digit_cnt(val):
+    return int(np.floor(math.log10(abs(val)))) + 1
+
+def format_with_error_simple(x, err, precision=1, e_notation=3):
+    non_sig = digit_cnt(err) - precision - 1
+    digits = digit_cnt(x)
+    if digits >= e_notation or digits - 1 <= -e_notation:
+        e = digits - 1
+        l = max(0, digits - non_sig - 2)
+        return "{:.{}f} +- {:.{}f} e{}".format(x/10**e, l, err/10**e, l, e)
+    else:
+        l = max(0, -non_sig - 1)
+        return "{:.{}f} +- {:.{}f}".format(round(x, l), l, round(err, l), l)
+
+def format_with_error_get_style(x, err, precision=1, e_notation=3):
+    non_sig = digit_cnt(err) - precision - 1
+    digits = digit_cnt(x)
+    if digits >= e_notation or digits - 1 <= -e_notation:
+        e = digits - 1
+        l = max(0, digits - non_sig - 2)
+        return 1, l, e
+    else:
+        l = max(0, -non_sig - 1)
+        return digits, l, None
+
+class NumVal:
+    def __init__(self, val, err, precision=1, e_notation=3):
+        self.val = val
+        self.err = err
+        self.precision = precision
+        self.e_notation = e_notation
+
+    def __str__(self):
+        return format_with_error_simple(self.val, self.err, self.precision, self.e_notation)
+
+class MultiCol:
+    def __init__(self, width, val, type="c"):
+        self.width = width
+        self.val = val
+        self.type = type
+
+    def __str__(self):
+        return r"\multicolumn{" + str(self.width) + "}{" + str(self.type) + "}{" + str(self.val) + "}"
+
+def get_precision(column, precision_arg):
+    if hasattr(precision_arg, '__getitem__'):
+        return precision_arg[column]
+    else:
+        return precision_arg
+
+def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab=True, siunitx=True, precision=2, tablewidth=70):
     st = datetime.datetime.fromtimestamp(time.time()).strftime('%d/%m/%Y at %H:%M:%S')
     res = "%generated " + st + " by texTable\n"
     if len(table) < 1:
@@ -67,27 +116,24 @@ def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab
             raise ValueError("inconsistent table row width: expected {0}, got {1} in row {2}".format(columnCount, got, index))
 
     #choose format specifiers for columns
-    if texFormats == None:
+    if texFormats == None and siunitx:
         texFormats = []
+        max_i_digits, max_f_digits, can_use_fixed_format = 0, 0, True
         for c in range(columnCount):
-            allints = True
-            intdigits = 0
             for row in table:
                 val = getval(row, c)
-                if val == None or isinstance(val, str):
-                    continue
-                elif isinstance(val, numbers.Integral):
-                    if abs(val) < 5:
-                        initigits = 1
-                    else:
-                        intdigits = max(intdigits, int(math.ceil(math.log10(abs(val)))))
-                else:
-                    allints = False
-                    break
-            if allints and intdigits > 0:
-                texFormats += ["S[table-format=" + str(intdigits) + "]"]
+                if isinstance(val, numbers.Integral) or isinstance(val, float):
+                    max_i_digits = max(max_i_digits, digit_cnt(val))
+                    if isinstance(val, float):
+                        max_f_digits = max(max_f_digits, get_precision(c, precision))
+                elif isinstance(val, NumVal):
+                    can_use_fixed_format = False
+            if can_use_fixed_format and (max_i_digits > 0 or max_f_digits > 0):
+                texFormats += ["S[table-format={}.{}]".format(max_i_digits, max_f_digits)]
             else:
                 texFormats += ["S"]
+    elif texFormats == None and not siunitx:
+        texFormats = ["c"]*columnCount
     elif len(texFormats) != columnCount:
         raise ValueError("inconsistent format specifier list length")
     fformats = list(texFormats)
@@ -100,21 +146,25 @@ def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab
     sizes = np.zeros((len(table), columnCount), dtype=np.int)
     for r, row in enumerate(table):
         c = 0
-        for e in row:
-            if isinstance(e, tuple):
-                tbwidth = e[1]
-                val = e[0]
+        for val in row:
+            if isinstance(val, MultiCol):
+                tbwidth = val.width
             else:
                 tbwidth = 1
-                val = e
             if isinstance(val, float):
-                if hasattr(precision, '__getitem__'):
-                    p = precision[c]
+                p = get_precision(c, precision)
+                columnFormat = texFormats[c]
+                if columnFormat.startswith("S"):
+                    formatter = "{:." + str(p) + "g}"
                 else:
-                    p = precision
-                formatter = "{:." + str(p) + "f}"
-            elif isinstance(val, numbers.Integral):
+                    formatter = "{:." + str(p) + "f}"
+            elif isinstance(val, numbers.Integral) or \
+                 isinstance(val, NumVal) or \
+                 isinstance(val, MultiCol):
                 formatter = "{}"
+            elif val is None or val == "":
+                formatter = "{}"
+                val = ""
             else:
                 formatter = "{}"
                 columnFormat = texFormats[c]
@@ -128,7 +178,7 @@ def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab
     #calculate width for tex output
     multisize = np.zeros(len(table))
     extraPaddingPerCell = 2
-    for c in range(columnCount): 
+    for c in range(columnCount):
         filled = stringified[:, c] != None
         wdh = np.max(sizes[:, c] - multisize)
         multisize += wdh

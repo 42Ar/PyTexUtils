@@ -1,0 +1,167 @@
+\documentclass[12pt, letterpaper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{titlesec}
+\usepackage[parfill]{parskip}
+\usepackage{booktabs}
+\usepackage{siunitx}
+
+\titleformat*{\section}{\bfseries}
+
+
+% code for Python syntax highlighting from https://tex.stackexchange.com/questions/83882/how-to-highlight-python-syntax-in-latex-listings-lstinputlistings-command
+
+% Default fixed font does not support bold face
+\DeclareFixedFont{\ttb}{T1}{txtt}{bx}{n}{12} % for bold
+\DeclareFixedFont{\ttm}{T1}{txtt}{m}{n}{12}  % for normal
+
+% Custom colors
+\usepackage{color}
+\definecolor{deepblue}{rgb}{0,0,0.5}
+\definecolor{deepred}{rgb}{0.6,0,0}
+\definecolor{deepgreen}{rgb}{0,0.5,0}
+
+\usepackage{listings}
+
+% Python style for highlighting
+\newcommand\pythonstyle{\lstset{
+		language=Python,
+		basicstyle=\ttm,
+		otherkeywords={self, False, True},             % Add keywords here
+		keywordstyle=\ttb\color{deepblue},
+		emph={},          % Custom highlighting
+		emphstyle=\ttb\color{deepred},    % Custom highlighting style
+		stringstyle=\color{deepgreen},
+		frame=tb,                         % Any extra options here
+		showstringspaces=false            % 
+}}
+
+
+% Python environment
+\lstnewenvironment{python}[1][]
+{
+	\pythonstyle
+	\lstset{#1}
+}
+{}
+
+% Python for external files
+\newcommand\pythonexternal[2][]{{
+		\pythonstyle
+		\lstinputlisting[#1]{#2}}}
+
+% Python for inline
+\newcommand\pythoninline[1]{{\pythonstyle\lstinline!#1!}}
+
+\begin{document}
+\begin{center}
+\Large\textbf{TexTable Documentation}\\
+\end{center}
+
+The \texttt{TexTable} package generates \LaTeX code from any python object that is iterable.
+Supported features are:
+
+\begin{itemize}
+	\item Automatic formatting
+	\item Optional support for \texttt{booktabs} and \texttt{siunitx} (enabled by default)
+	\item Cells spanning multiple columns
+	\item Values with uncertainties
+	\item \LaTeX code formatting
+\end{itemize}
+
+\section{A simple Table}
+
+In the following example, no extra \LaTeX package will be used.
+\begin{python}
+from texTable import *
+rows = [["$n$", "$n^2$"]] + \
+       [[n, n**2] for n in range(3)]
+print(texTable(rows, booktab=False, siunitx=False))
+\end{python}
+Rendering results in:
+
+\begin{table}[h]
+%generated 26/06/2020 at 23:22:01 by texTable
+\begin{tabular}{
+		c
+		c
+	}
+	$n$& $n^2$\\ %row 1
+	\hline
+	0&     0\\ %row 2
+	1&     1\\ %row 3
+	2&     4\\ %row 4
+\end{tabular} %end of generated code
+\end{table}
+
+It is recommend to set the parameter \pythoninline{booktab=True} (which is its default value) to make the table look nicer.
+Note that you will need the \texttt{booktabs} package then.
+
+\section{A more sophisticated example}
+
+Now we will make use of the \texttt{siunitx} integration and the multi-column feature:
+\begin{python}
+from texTable import *
+rows = [["", MultiCol(2, "multicol")],
+        ["$n$", "$1/n$", "$n/2$"]] + \
+       [[n, 1/n, n/2] for n in range(1, 10)]
+print(texTable(rows, headerLine=2, firstColumnSep=True))
+\end{python}
+Rendering results in:
+
+\begin{table}[h]
+%generated 26/06/2020 at 23:23:10 by texTable
+\begin{tabular}{
+		S[table-format=1.0]|
+		S[table-format=1.2]
+		S[table-format=1.2]
+	}
+	\toprule
+	& \multicolumn{2}{c}{multicol}\\ %row 1
+	{$n$}& {$1/n$}&             {$n/2$}\\ %row 2
+	\midrule
+	1&       1&                 0.5\\ %row 3
+	2&     0.5&                   1\\ %row 4
+	3&    0.33&                 1.5\\ %row 5
+	4&    0.25&                   2\\ %row 6
+	5&     0.2&                 2.5\\ %row 7
+	6&    0.17&                   3\\ %row 8
+	7&    0.14&                 3.5\\ %row 9
+	8&    0.12&                   4\\ %row 10
+	9&    0.11&                 4.5\\ %row 11
+	\bottomrule
+\end{tabular} %end of generated code
+\end{table}
+
+\section{Values with uncertainties}
+
+\begin{python}
+from texTable import *
+rows = [["$t$", "$U(t)$"],
+        [1, NumVal(1.2, 0.3)],
+        [2, NumVal(2, 1)],
+        [3, NumVal(25, 21)],
+        [4, NumVal(252e12, 2e11)]]
+print(texTable(rows))
+\end{python}
+Results in:
+
+\begin{table}[h]
+%generated 26/06/2020 at 23:15:55 by texTable
+\begin{tabular}{
+		S[table-format=1.0]
+		S
+	}
+	\toprule
+	{$t$}&           {$U(t)$}\\ %row 1
+	\midrule
+	1&         1.2 +- 0.3\\ %row 2
+	2&             2 +- 1\\ %row 3
+	3&           25 +- 21\\ %row 4
+	4& 2.520 +- 0.002 e14\\ %row 5
+	\bottomrule
+\end{tabular} %end of generated code
+\end{table}
+\newpage
+For more information, take a look at the documentation of the python objects.
+
+\end{document}
