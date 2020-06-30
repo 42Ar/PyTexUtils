@@ -35,11 +35,30 @@
 		showstringspaces=false            % 
 }}
 
+\newcommand\latexstyle{\lstset{
+		language=[LaTeX]TeX,
+		basicstyle=\ttm,
+		otherkeywords={bottomrule, midrule, toprule, \{, \}, \\, \\begin, \\end, \&, \$t\$, \$U(t)\$},             % Add keywords here
+		keywordstyle=\ttb\color{deepblue},
+		emph={\$t\$, \$U(t)\$},          % Custom highlighting
+		emphstyle=\ttb\color{deepgreen},    % Custom highlighting style
+		stringstyle=\color{deepgreen},
+		frame=tb,                         % Any extra options here
+		showstringspaces=false,            % 
+}}
 
 % Python environment
 \lstnewenvironment{python}[1][]
 {
 	\pythonstyle
+	\lstset{#1}
+}
+{}
+
+% Latex environment
+\lstnewenvironment{latex}[1][]
+{
+	\latexstyle
 	\lstset{#1}
 }
 {}
@@ -57,7 +76,7 @@
 \Large\textbf{TexTable Documentation}\\
 \end{center}
 
-The \texttt{TexTable} package generates \LaTeX code from any python object that is iterable.
+The \texttt{TexTable} package generates \LaTeX{} code from any python object that is iterable.
 Supported features are:
 
 \begin{itemize}
@@ -65,12 +84,13 @@ Supported features are:
 	\item Optional support for \texttt{booktabs} and \texttt{siunitx} (enabled by default)
 	\item Cells spanning multiple columns
 	\item Values with uncertainties
-	\item \LaTeX code formatting
+	\item \LaTeX{} code formatting
 \end{itemize}
 
 \section{A simple Table}
 
-In the following example, no extra \LaTeX package will be used.
+In the following example, no extra \LaTeX{} package will be used.\\
+
 \begin{python}
 from texTable import *
 rows = [["$n$", "$n^2$"]] + \
@@ -162,6 +182,26 @@ Results in:
 \end{tabular} %end of generated code
 \end{table}
 \newpage
+
+Here is the generated \LaTeX{} code of the above table:\\
+
+\begin{latex}
+%generated 26/06/2020 at 23:40:09 by texTable
+\begin{tabular}{
+S[table-format=1.0]
+S
+}
+\toprule
+{$t$}&           {$U(t)$}\\ %row 1
+\midrule
+    1&         1.2 +- 0.3\\ %row 2
+    2&             2 +- 1\\ %row 3
+    3&           25 +- 21\\ %row 4
+    4& 2.520 +- 0.002 e14\\ %row 5
+\bottomrule
+\end{tabular} %end of generated code
+\end{latex}
+
 For more information, take a look at the documentation of the python objects.
 
 \end{document}
