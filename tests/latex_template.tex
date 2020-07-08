@@ -1,13 +1,38 @@
-\documentclass{article}
-
-\usepackage{siunitx}
+\documentclass[12pt, letterpaper]{article}
+\usepackage[utf8]{inputenc}
 \usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{listings}
+
+\newcommand\latexstyle{\lstset{
+		language=[LaTeX]TeX
+}}
+
+\lstnewenvironment{latex}[1][]
+{
+	\latexstyle
+	\lstset{#1}
+}
+{}
 
 \begin{document}
-	\pagestyle{empty}
-	\begin{table}
-		\caption{This is test [name].}
-		\centering
+
+\pagestyle{empty}
+
+\begin{center}
+	\Large\textbf{Test: \texttt{[name]}}\\
+\end{center}
+
+\begin{table}[h]%
 [tabular]
-	\end{table}
+\end{table}
+
+
+Generated source code:
+
+
+\begin{latex}
+[tabular]
+\end{latex}
+
 \end{document}
