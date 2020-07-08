@@ -114,9 +114,11 @@ def get_precision(column, precision_arg):
     else:
         return precision_arg
 
-def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab=True, siunitx=True, precision=2, tablewidth=70):
+def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab=True, siunitx=True, precision=2, tablewidth=70, gen_label=True):
     st = datetime.datetime.fromtimestamp(time.time()).strftime('%d/%m/%Y at %H:%M:%S')
-    res = "%generated " + st + " by texTable\n"
+    res = ""
+    if gen_label:
+        res += "%generated " + st + " by texTable\n"
     if len(table) < 1:
         raise ValueError("table must have at least one row")
     columnCount = getlen(table[0])
