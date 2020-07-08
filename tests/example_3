@@ -1,0 +1,13 @@
+\begin{tabular}{
+S[table-format=1.0]
+S
+}
+\toprule
+{$t$}&           {$U(t)$}\\ %row 1
+\midrule
+    1&         1.2 +- 0.3\\ %row 2
+    2&             2 +- 1\\ %row 3
+    3&           25 +- 21\\ %row 4
+    4& 2.520 +- 0.002 e14\\ %row 5
+\bottomrule
+\end{tabular} %end of generated code

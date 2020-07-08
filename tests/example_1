@@ -1,0 +1,10 @@
+\begin{tabular}{
+c
+c
+}
+$n$& $n^2$\\ %row 1
+\hline
+  0&     0\\ %row 2
+  1&     1\\ %row 3
+  2&     4\\ %row 4
+\end{tabular} %end of generated code

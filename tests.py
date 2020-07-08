@@ -2,10 +2,41 @@ import unittest
 import random
 import re
 
-from texTable import texTable, format_with_error_simple
+from texTable import texTable, format_with_error_simple, NumVal, MultiCol
 
+
+def example_1():
+    return texTable([["$n$", "$n^2$"]] +
+                    [[n, n**2] for n in range(3)], booktab=False, siunitx=False, gen_label=False)
+
+def example_2():
+    return texTable([["", MultiCol(2, "multicol")],
+                     ["$n$", "$1/n$", "$n/2$"]] +
+                    [[n, 1/n, n/2] for n in range(1, 10)], headerLine=2, firstColumnSep=True, gen_label=False)
+
+def example_3():
+    return texTable([["$t$", "$U(t)$"],
+                     [1, NumVal(1.2, 0.3)],
+                     [2, NumVal(2, 1)],
+                     [3, NumVal(25, 21)],
+                     [4, NumVal(252e12, 2e11)]], gen_label=False)
+
+test_fixture_folder = "tests"
+table_fixtures = [example_1, example_2, example_3]
 
 class Test(unittest.TestCase):
+
+    def testTexTable(self):
+        print()
+        for fixture in table_fixtures:
+            print("testing: " + fixture.__name__)
+            result = fixture()
+            self.assertNotEqual(result, "")
+            with open(test_fixture_folder + "/" + fixture.__name__ + ".result", "w") as f:
+                f.write(result)
+            with open(test_fixture_folder + "/" + fixture.__name__, "r") as f:
+                self.assertEqual(result, f.read())
+
 
     def doTestErrorFormat(self, valBounds, errBounds, prec, e_notation, n=100):
         for i in range(n):
@@ -53,7 +84,6 @@ class Test(unittest.TestCase):
         self.doTestErrorFormat((0.1, 5), (1000, 1000), 3, 0)
 
 
-        
 
 if __name__ == '__main__':
     unittest.main()

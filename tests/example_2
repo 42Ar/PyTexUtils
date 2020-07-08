@@ -1,0 +1,20 @@
+\begin{tabular}{
+S[table-format=1.0]|
+S[table-format=1.2]
+S[table-format=1.2]
+}
+\toprule
+     & \multicolumn{2}{c}{multicol}\\ %row 1
+{$n$}& {$1/n$}&             {$n/2$}\\ %row 2
+\midrule
+    1&       1&                 0.5\\ %row 3
+    2&     0.5&                   1\\ %row 4
+    3&    0.33&                 1.5\\ %row 5
+    4&    0.25&                   2\\ %row 6
+    5&     0.2&                 2.5\\ %row 7
+    6&    0.17&                   3\\ %row 8
+    7&    0.14&                 3.5\\ %row 9
+    8&    0.12&                   4\\ %row 10
+    9&    0.11&                 4.5\\ %row 11
+\bottomrule
+\end{tabular} %end of generated code
