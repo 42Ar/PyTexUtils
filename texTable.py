@@ -58,6 +58,23 @@ def digit_cnt(val):
     return int(np.floor(math.log10(abs(val)))) + 1
 
 def format_with_error_simple(x, err, precision=1, e_notation=3):
+    """
+    Rounds the given value to its sigificant digits, which are calculated using
+    the specified uncertainty.
+    The uncertainty is also rounded to a given number of digits.
+    Outputs a string of the form:
+
+        -rounded_x +- rounded_err e<exponent>
+
+    The "e<exponent>" part is only outputted when abs(exponent) >= e_notation.
+    The leading "-" is only outputted when the x is negative (x < 0).
+
+    x: the value, given as a float number
+    err: the uncertainty (error) of x, given as a float number
+    precision: to which number of digits the uncertainty should be rounded
+    e-notation: when the absolute value of the calculated exponent is greater than this argument,
+                the result will be ouputted in exponent notation
+    """
     non_sig = digit_cnt(err) - precision - 1
     digits = digit_cnt(x)
     if digits >= e_notation or digits - 1 <= -e_notation:
