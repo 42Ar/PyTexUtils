@@ -19,6 +19,7 @@
 
 import unittest
 import random
+import math
 import re
 
 from texTable import texTable, format_with_error_simple, NumVal, MultiCol
@@ -40,8 +41,17 @@ def example_3():
                      [3, NumVal(25, 21)],
                      [4, NumVal(252e12, 2e11)]], gen_label=False)
 
+def inf_nan():
+    return texTable([["$t$", "$U(t)$"],
+                     [1, math.inf],
+                     [2, -math.inf],
+                     [3, math.nan],
+                     [4, NumVal(math.inf, math.nan)],
+                     [5, NumVal(math.nan, math.nan)],
+                     [6, NumVal(25, 21)]], gen_label=False)
+
 test_fixture_folder = "tests"
-table_fixtures = [example_1, example_2, example_3]
+table_fixtures = [example_1, example_2, example_3, inf_nan]
 
 class Test(unittest.TestCase):
 

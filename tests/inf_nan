@@ -1,0 +1,15 @@
+\begin{tabular}{
+S[table-format=1.0]
+S
+}
+\toprule
+{$t$}&    {$U(t)$}\\ %row 1
+\midrule
+    1& {$+\infty$}\\ %row 2
+    2& {$-\infty$}\\ %row 3
+    3&            \\ %row 4
+    4& {$+\infty$}\\ %row 5
+    5&            \\ %row 6
+    6&    25 +- 21\\ %row 7
+\bottomrule
+\end{tabular} %end of generated code

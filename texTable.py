@@ -23,6 +23,8 @@ import math
 import numpy as np
 import numbers
 
+default_reps = {math.inf: r"$+\infty$", -math.inf: r"$-\infty$", math.nan: ""}
+
 def si_str(*units):
     return ("".join(["\\" + (unit if isinstance(unit, str) else (unit[0] + "^{" + str(unit[1]) + "}")) for unit in units]))
 
@@ -114,7 +116,9 @@ def get_precision(column, precision_arg):
     else:
         return precision_arg
 
-def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab=True, siunitx=True, precision=2, tablewidth=70, gen_label=True):
+def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab=True, siunitx=True, precision=2, tablewidth=70, gen_label=True, reps={}):
+    nreps = dict(default_reps)
+    nreps.update(reps)
     st = datetime.datetime.fromtimestamp(time.time()).strftime('%d/%m/%Y at %H:%M:%S')
     res = ""
     if gen_label:
@@ -134,6 +138,7 @@ def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab
         for c in range(columnCount):
             for row in table:
                 val = getval(row, c)
+                val = nreps.get(val, val)
                 if isinstance(val, numbers.Integral) or isinstance(val, float):
                     max_i_digits = max(max_i_digits, digit_cnt(val))
                     if isinstance(val, float):
@@ -159,6 +164,13 @@ def texTable(table, texFormats=None, headerLine=1, firstColumnSep=False, booktab
     for r, row in enumerate(table):
         c = 0
         for val in row:
+            if isinstance(val, NumVal) or isinstance(val, MultiCol):
+                try:
+                    val = nreps[val.val]
+                except KeyError:
+                    pass
+            else:
+                val = nreps.get(val, val)
             if isinstance(val, MultiCol):
                 tbwidth = val.width
             else:
