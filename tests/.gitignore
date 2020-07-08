@@ -1,2 +1,5 @@
 *.result
-
+*.pdf
+*.axu
+*.log
+latex_template_tmp.tex
