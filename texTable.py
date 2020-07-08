@@ -75,6 +75,10 @@ def format_with_error_simple(x, err, precision=1, e_notation=3):
     e-notation: when the absolute value of the calculated exponent is greater than this argument,
                 the result will be ouputted in exponent notation
     """
+    if err == math.inf or err == math.nan or err <= 0:
+        raise ValueError("err must be a real number > 0")
+    if abs(x) == math.inf or x == math.nan:
+        raise ValueError("x must be a real number (not inf or nan")
     non_sig = digit_cnt(err) - precision - 1
     digits = digit_cnt(x)
     e = digits - 1
