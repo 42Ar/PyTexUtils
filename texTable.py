@@ -77,8 +77,8 @@ def format_with_error_simple(x, err, precision=1, e_notation=3):
     """
     non_sig = digit_cnt(err) - precision - 1
     digits = digit_cnt(x)
-    if digits >= e_notation or digits - 1 <= -e_notation:
-        e = digits - 1
+    e = digits - 1
+    if abs(e) >= e_notation:
         l = max(0, digits - non_sig - 2)
         return "{:.{}f} +- {:.{}f} e{}".format(x/10**e, l, err/10**e, l, e)
     else:
