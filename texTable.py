@@ -89,17 +89,6 @@ def format_with_error_simple(x, err, precision=1, e_notation=3):
         l = max(0, -non_sig - 1)
         return "{:.{}f} +- {:.{}f}".format(round(x, l), l, round(err, l), l)
 
-def format_with_error_get_style(x, err, precision=1, e_notation=3):
-    non_sig = digit_cnt(err) - precision - 1
-    digits = digit_cnt(x)
-    if digits >= e_notation or digits - 1 <= -e_notation:
-        e = digits - 1
-        l = max(0, digits - non_sig - 2)
-        return 1, l, e
-    else:
-        l = max(0, -non_sig - 1)
-        return digits, l, None
-
 class NumVal:
     def __init__(self, val, err, precision=1, e_notation=3):
         self.val = val
