@@ -8,6 +8,7 @@ template = $(shell cat latex_template.tex)
 	pdflatex -interaction=nonstopmode -jobname $(basename $@) latex_template_tmp
 
 all: $(pdf_files)
+	pdfunite $(pdf_files) test_summary.pdf
 
 clean:
 	rm -f *.aux *.log *.pdf latex_template_tmp.tex
