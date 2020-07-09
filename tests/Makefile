@@ -1,7 +1,6 @@
 
 result_files = $(wildcard *.result)
 pdf_files = $(patsubst %.result,%.pdf,$(result_files))
-template = $(shell cat latex_template.tex)
 
 %.pdf: %.result latex_template.tex
 	$(shell python3 prep_pdflatex.py $<)
