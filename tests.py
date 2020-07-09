@@ -21,73 +21,22 @@ import unittest
 import random
 import math
 import re
-
-from texTable import texTable, format_with_error_simple, NumVal, MultiCol
-
-
-def example_1():
-    return texTable(
-        [["$n$", "$n^2$"]] + [[n, n ** 2] for n in range(3)],
-        booktab=False,
-        siunitx=False,
-        gen_label=False,
-    )
-
-
-def example_2():
-    return texTable(
-        [["", MultiCol(2, "multicol")], ["$n$", "$1/n$", "$n/2$"]]
-        + [[n, 1 / n, n / 2] for n in range(1, 10)],
-        headerLine=2,
-        firstColumnSep=True,
-        gen_label=False,
-    )
-
-
-def example_3():
-    return texTable(
-        [
-            ["$t$", "$U(t)$"],
-            [1, NumVal(1.2, 0.3)],
-            [2, NumVal(2, 1)],
-            [3, NumVal(25, 21)],
-            [4, NumVal(252e12, 2e11)],
-        ],
-        gen_label=False,
-    )
-
-
-def inf_nan():
-    return texTable(
-        [
-            ["$t$", "$U(t)$"],
-            [1, math.inf],
-            [2, -math.inf],
-            [3, math.nan],
-            [4, NumVal(math.inf, math.nan)],
-            [5, NumVal(math.nan, math.nan)],
-            [6, NumVal(25, 21)],
-        ],
-        gen_label=False,
-    )
-
+from texTable import format_with_error_simple, NumVal, MultiCol
+from test_tables import test_table_generators
 
 test_fixture_folder = "tests"
-table_fixtures = [example_1, example_2, example_3, inf_nan]
 
 
 class Test(unittest.TestCase):
     def testTexTable(self):
         print()
-        for fixture in table_fixtures:
-            print("testing: " + fixture.__name__)
-            result = fixture()
+        for name, table_gen in test_table_generators.items():
+            print("testing: " + name)
+            result = table_gen()
             self.assertNotEqual(result, "")
-            with open(
-                test_fixture_folder + "/" + fixture.__name__ + ".result", "w"
-            ) as f:
+            with open(test_fixture_folder + "/" + name + ".result", "w") as f:
                 f.write(result)
-            with open(test_fixture_folder + "/" + fixture.__name__, "r") as f:
+            with open(test_fixture_folder + "/" + name, "r") as f:
                 self.assertEqual(result, f.read())
 
     def doTestErrorFormat(self, valBounds, errBounds, prec, e_notation, n=100):
