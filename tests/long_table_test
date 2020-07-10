@@ -1,0 +1,25 @@
+\begin{tabular}{
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+S
+}
+\toprule
+{this}& {is}& {a}& {very}& {long}& {table}& {which}& {is}& {used}& {to}&
+{check}& {if}& {line}& {breaks}& {in}& {latex}& {code}& {works}\\ %row 1
+\bottomrule
+\end{tabular} %end of generated code

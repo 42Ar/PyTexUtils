@@ -161,7 +161,7 @@ def texTable(
     booktab=True,
     siunitx=True,
     precision=2,
-    tablewidth=70,
+    table_width=72,
     gen_label=True,
     reps={},
 ):
@@ -267,6 +267,10 @@ def texTable(
         multisize[filled] = 0
 
     # output
+    seperator = "& "
+    sep_r = seperator.rstrip()
+    sep_l = seperator[len(sep_r) :]
+    row_comment_prefix = " %row "
     res += "\\begin{tabular}{\n" + "".join(fformats) + "}\n"
     if booktab:
         res += "\\toprule\n"
@@ -276,13 +280,27 @@ def texTable(
                 res += "\\midrule\n"
             else:
                 res += "\\hline\n"
-        rowRes = []
-        for c, e in enumerate(row):
-            if e is not None:
-                rowRes += ["{:>{}}".format(e, sizes[r, c])]
-        res += "& ".join(rowRes)
-        res += "\\\\"
-        res += " %row " + str(r + 1)
+        row_res = [
+            "{:>{}}".format(e, sizes[r, c]) for c, e in enumerate(row) if e is not None
+        ]
+        if len(row_res) > 1:
+            res += row_res[0] + sep_r
+            cur = len(row_res[0]) + len(sep_r)
+            for e in row_res[1:-1]:
+                w = len(e) + len(seperator)
+                if cur + w > table_width:
+                    res += "\n" + e + sep_r  # does not fit, start new line first
+                    cur = len(e) + len(sep_r)
+                else:
+                    res += sep_l + e + sep_r
+                    cur += w
+        last_one = row_res[-1] + "\\\\" + row_comment_prefix + str(r + 1)
+        if len(row_res) > 1:
+            if cur + len(last_one) + len(sep_l) > table_width:
+                res += "\n"  # last one does not fit, start new line
+            else:
+                res += sep_l
+        res += last_one
         res += "\n"
     if booktab:
         res += "\\bottomrule\n"

@@ -76,3 +76,63 @@ def inf_nan():
         ],
         gen_label=False,
     )
+
+
+@test_table_generator
+def long_table_test():
+    return texTable(
+        [
+            [
+                "this",
+                "is",
+                "a",
+                "very",
+                "long",
+                "table",
+                "which",
+                "is",
+                "used",
+                "to",
+                "check",
+                "if",
+                "line",
+                "breaks",
+                "in",
+                "latex",
+                "code",
+                "works",
+            ]
+        ],
+        gen_label=False,
+        table_width=72,
+    )
+
+
+@test_table_generator
+def long_table_test2():
+    return texTable(
+        [
+            [
+                "this",
+                "is",
+                "a",
+                "very",
+                "long",
+                "table",
+                "which",
+                "is",
+                "used",
+                "to",
+                "check",
+                "if",
+                "line",
+                "breaks",
+                "in",
+                "latex",
+                "code",
+                "works2",
+            ]
+        ],
+        gen_label=False,
+        table_width=72,
+    )
