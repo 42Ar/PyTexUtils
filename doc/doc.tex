@@ -92,7 +92,7 @@ Supported features are:
 In the following example, no extra \LaTeX{} package will be used.\\
 
 \begin{python}
-from texTable import *
+from texTable import texTable
 rows = [["$n$", "$n^2$"]] + \
        [[n, n**2] for n in range(3)]
 print(texTable(rows, booktab=False, siunitx=False))
@@ -120,11 +120,11 @@ Note that you will need the \texttt{booktabs} package then.
 
 Now we will make use of the \texttt{siunitx} integration and the multi-column feature:
 \begin{python}
-from texTable import *
+from texTable import texTable, MultiCol
 rows = [["", MultiCol(2, "multicol")],
         ["$n$", "$1/n$", "$n/2$"]] + \
        [[n, 1/n, n/2] for n in range(1, 10)]
-print(texTable(rows, headerLine=2, firstColumnSep=True))
+print(texTable(rows, header_line=2, first_col_sep=True))
 \end{python}
 Rendering results in:
 
@@ -155,7 +155,7 @@ Rendering results in:
 \section{Values with uncertainties}
 
 \begin{python}
-from texTable import *
+from texTable import texTable, NumVal
 rows = [["$t$", "$U(t)$"],
         [1, NumVal(1.2, 0.3)],
         [2, NumVal(2, 1)],

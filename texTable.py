@@ -155,9 +155,9 @@ def get_precision(column, precision_arg):
 
 def texTable(
     table,
-    texFormats=None,
-    headerLine=1,
-    firstColumnSep=False,
+    tex_formats=None,
+    header_line=1,
+    first_col_sep=False,
     booktab=True,
     siunitx=True,
     precision=2,
@@ -173,21 +173,21 @@ def texTable(
         res += "%generated " + st + " by texTable\n"
     if len(table) < 1:
         raise ValueError("table must have at least one row")
-    columnCount = getlen(table[0])
+    col_cnt = getlen(table[0])
     for index, row in enumerate(table[1:]):
         got = getlen(row)
-        if got != columnCount:
+        if got != col_cnt:
             raise ValueError(
                 "inconsistent table row width: expected {0}, got {1} in row {2}".format(
-                    columnCount, got, index
+                    col_cnt, got, index
                 )
             )
 
     # choose format specifiers for columns
-    if texFormats is None and siunitx:
-        texFormats = []
+    if tex_formats is None and siunitx:
+        tex_formats = []
         max_i_digits, max_f_digits, can_use_fixed_format = 0, 0, True
-        for c in range(columnCount):
+        for c in range(col_cnt):
             for row in table:
                 val = getval(row, c)
                 val = nreps.get(val, val)
@@ -198,23 +198,23 @@ def texTable(
                 elif isinstance(val, NumVal):
                     can_use_fixed_format = False
             if can_use_fixed_format and (max_i_digits > 0 or max_f_digits > 0):
-                texFormats += [
+                tex_formats += [
                     "S[table-format={}.{}]".format(max_i_digits, max_f_digits)
                 ]
             else:
-                texFormats += ["S"]
-    elif texFormats is None and not siunitx:
-        texFormats = ["c"] * columnCount
-    elif len(texFormats) != columnCount:
+                tex_formats += ["S"]
+    elif tex_formats is None and not siunitx:
+        tex_formats = ["c"] * col_cnt
+    elif len(tex_formats) != col_cnt:
         raise ValueError("inconsistent format specifier list length")
-    fformats = list(texFormats)
-    if firstColumnSep:
+    fformats = list(tex_formats)
+    if first_col_sep:
         fformats[0] = fformats[0] + "|"
     fformats = [f + "\n" for f in fformats]
 
     # stingify everything
-    stringified = np.full((len(table), columnCount), None, dtype=object)
-    sizes = np.zeros((len(table), columnCount), dtype=np.int)
+    stringified = np.full((len(table), col_cnt), None, dtype=object)
+    sizes = np.zeros((len(table), col_cnt), dtype=np.int)
     for r, row in enumerate(table):
         c = 0
         for val in row:
@@ -231,7 +231,7 @@ def texTable(
                 tbwidth = 1
             if isinstance(val, float):
                 p = get_precision(c, precision)
-                columnFormat = texFormats[c]
+                columnFormat = tex_formats[c]
                 if columnFormat.startswith("S"):
                     formatter = "{:." + str(p) + "g}"
                 else:
@@ -247,7 +247,7 @@ def texTable(
                 val = ""
             else:
                 formatter = "{}"
-                columnFormat = texFormats[c]
+                columnFormat = tex_formats[c]
                 if columnFormat.startswith("S") and tbwidth == 1:
                     val = "{" + str(val) + "}"
             rstr = formatter.format(val)
@@ -257,13 +257,13 @@ def texTable(
 
     # calculate width for tex output
     multisize = np.zeros(len(table))
-    extraPaddingPerCell = 2
-    for c in range(columnCount):
+    extra_padding_per_cell = 2
+    for c in range(col_cnt):
         filled = stringified[:, c] != None
         wdh = np.max(sizes[:, c] - multisize)
         multisize += wdh
         sizes[filled, c] = multisize[filled]
-        multisize += extraPaddingPerCell
+        multisize += extra_padding_per_cell
         multisize[filled] = 0
 
     # output
@@ -275,7 +275,7 @@ def texTable(
     if booktab:
         res += "\\toprule\n"
     for r, row in enumerate(stringified):
-        if r == headerLine:
+        if r == header_line:
             if booktab:
                 res += "\\midrule\n"
             else:

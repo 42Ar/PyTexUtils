@@ -42,8 +42,8 @@ def example_2():
     return texTable(
         [["", MultiCol(2, "multicol")], ["$n$", "$1/n$", "$n/2$"]]
         + [[n, 1 / n, n / 2] for n in range(1, 10)],
-        headerLine=2,
-        firstColumnSep=True,
+        header_line=2,
+        first_col_sep=True,
         gen_label=False,
     )
 
