@@ -1,4 +1,7 @@
-The **TexTable** package generates a **LaTeX** table from any python object that is iterable.
+The **PyTexUtils** package provides several python utilities to generate **LaTeX** code.
+
+### TexTable
+Generates a **LaTeX** table from any iterable python object.
 Supported features are:
 
   - Automatic formatting
@@ -8,3 +11,8 @@ Supported features are:
   - **LaTeX** code formatting
 	
 See [./doc/doc.pdf](./doc/doc.pdf) for documentation.
+
+
+### TexNum
+Formats a number in scientific notation.
+

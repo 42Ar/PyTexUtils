@@ -1,7 +1,4 @@
 #
-#    TexTable - python library to create well formatted latex tables
-#    Copyright (C) 2020  Frank Hermann (frank_dot_c_dot_hermann_at_googlemail_dot_com)
-#
 #    This program is free software: you can redistribute it and/or modify
 #    it under the terms of the GNU General Public License as published by
 #    the Free Software Foundation, either version 3 of the License, or
@@ -153,7 +150,7 @@ def get_precision(column, precision_arg):
         return precision_arg
 
 
-def texTable(
+def tex_table(
     table,
     tex_formats=None,
     header_line=1,
